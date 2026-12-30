@@ -1,4 +1,4 @@
-open Stdune
+module List = ListLabels
 module String_zipper = Lsp.Private.String_zipper
 module Substring = Lsp.Private.Substring
 
@@ -31,7 +31,7 @@ let check_invariants zipper =
     (state.rel_pos >= 0 && state.rel_pos <= current_length);
   check
     "cursor is at the end of a non-final chunk"
-    (state.rel_pos <> current_length || List.is_empty state.right);
+    (state.rel_pos <> current_length || state.right = []);
   let offset = left_length + state.rel_pos in
   check "offset differs from the cursor" (String_zipper.offset zipper = offset);
   let text = String_zipper.to_string zipper in
@@ -171,21 +171,21 @@ let%expect_test "drop_until" =
   let t = String_zipper.goto_line t 1 |> checked in
   let t' = String_zipper.goto_line t 2 |> checked in
   let t = String_zipper.drop_until t t' |> checked in
-  printfn "%S" (String_zipper.to_string_debug t);
+  Printf.printf "%S\n" (String_zipper.to_string_debug t);
   [%expect
     {|
     "foo\n|xxx" |}];
   let t = String_zipper.of_string "foo\nbar\n" |> checked in
   let t = String_zipper.goto_line t 2 |> checked in
   let t = String_zipper.drop_until t t |> checked in
-  printfn "%S" (String_zipper.to_string_debug t);
+  Printf.printf "%S\n" (String_zipper.to_string_debug t);
   [%expect
     {|
     "foo\nbar\n|" |}];
   let t = String_zipper.of_string "123\n" |> checked in
   let t = String_zipper.goto_line t 1 |> checked in
   let t = String_zipper.drop_until t t |> checked in
-  printfn "%S" (String_zipper.to_string_debug t);
+  Printf.printf "%S\n" (String_zipper.to_string_debug t);
   [%expect {| "123\n|" |}]
 ;;
 
@@ -195,8 +195,8 @@ let%expect_test "squashing" =
   let t = String_zipper.goto_line t 1 |> checked in
   let t, str' = String_zipper.squash t in
   check_invariants t;
-  printfn "squashed text: %S" str';
-  printfn "zipper: %S" (String_zipper.to_string_debug t);
+  Printf.printf "squashed text: %S\n" str';
+  Printf.printf "zipper: %S\n" (String_zipper.to_string_debug t);
   [%expect
     {|
     squashed text: "foo\nbar"
@@ -209,7 +209,7 @@ let%expect_test "add buffer between" =
   let t' = String_zipper.goto_line t 1 |> checked in
   let b = Buffer.create 0 in
   String_zipper.add_buffer_between b t t';
-  printfn "result: %S" (Buffer.contents b);
+  Printf.printf "result: %S\n" (Buffer.contents b);
   [%expect
     {|
     result: "foo\n" |}]
@@ -220,7 +220,7 @@ let%expect_test "drop_until bug" =
   let t' = String_zipper.goto_line t 10 |> checked in
   let t = String_zipper.goto_line t 2 |> checked in
   let t = String_zipper.drop_until t t' |> checked in
-  printfn "%S" (String_zipper.to_string_debug t);
+  Printf.printf "%S\n" (String_zipper.to_string_debug t);
   [%expect
     {|
     "foo\nbar\n|" |}];

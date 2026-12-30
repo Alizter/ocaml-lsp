@@ -1,4 +1,4 @@
-open Stdune
+module List = ListLabels
 
 include struct
   open Lsp.Types
@@ -31,7 +31,7 @@ let test ~from ~to_ =
     Text_document.apply_text_document_edits text_document edits |> Text_document.text
   in
   if not @@ String.equal to_ to_'
-  then printfn "[FAILURE]\nresult:   %S\nexpected: %S" to_' to_
+  then Printf.printf "[FAILURE]\nresult:   %S\nexpected: %S\n" to_' to_
 ;;
 
 let%expect_test "empty strings" =
