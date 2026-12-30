@@ -41,9 +41,9 @@ module Sender = struct
   let send t (r : Response.t) : unit Fiber.t =
     Fiber.of_thunk (fun () ->
       if t.called
-      then Code_error.raise "cannot send response twice" []
+      then invalid_arg "cannot send response twice"
       else if not (Id.equal t.for_ r.id)
-      then Code_error.raise "invalid id" []
+      then invalid_arg "invalid id"
       else t.called <- true;
       t.send r)
   ;;
@@ -210,14 +210,14 @@ struct
   let check_sending t =
     match t.phase with
     | Running | Draining -> ()
-    | Created | Closed -> Code_error.raise "jsonrpc must be running" []
+    | Created | Closed -> invalid_arg "jsonrpc must be running"
   ;;
 
   let check_accepting_requests t =
     match t.phase with
     | Running -> ()
-    | Draining -> Code_error.raise "jsonrpc is not accepting requests" []
-    | Created | Closed -> Code_error.raise "jsonrpc must be running" []
+    | Draining -> invalid_arg "jsonrpc is not accepting requests"
+    | Created | Closed -> invalid_arg "jsonrpc must be running"
   ;;
 
   let stop t =
@@ -273,7 +273,7 @@ struct
          | Response r ->
            let* () = Fiber.Pool.task later ~f:(fun () -> on_response r) in
            loop ()
-         | Batch_call _ -> Code_error.raise "batch requests aren't supported" []
+         | Batch_call _ -> invalid_arg "batch requests aren't supported"
          | Batch_response _ -> assert false)
     and on_response r =
       let log (what : string) =
@@ -351,7 +351,7 @@ struct
       (match t.phase with
        | Created -> t.phase <- Running
        | Draining -> ()
-       | Running | Closed -> Code_error.raise "jsonrpc session cannot be started" []);
+       | Running | Closed -> invalid_arg "jsonrpc session cannot be started");
       let* () =
         Fiber.fork_and_join_unit
           (fun () ->
@@ -375,7 +375,7 @@ struct
 
   let register_request t id ivar =
     if request_id_is_registered t id
-    then Code_error.raise "duplicate request id" []
+    then invalid_arg "duplicate request id"
     else (
       let registration = { id; token = Registration_id.gen (); ivar } in
       Id.Table.add t.pending ~key:id ~data:registration;
@@ -491,7 +491,7 @@ struct
       let ids = Id.Table.create (List.length ivars) in
       List.iter ivars ~f:(fun (id, _) ->
         if request_id_is_registered t id || Option.is_some (Id.Table.find_opt ids id)
-        then Code_error.raise "duplicate request id" []
+        then invalid_arg "duplicate request id"
         else Id.Table.add ids ~key:id ~data:());
       Fiber.return ())
   ;;

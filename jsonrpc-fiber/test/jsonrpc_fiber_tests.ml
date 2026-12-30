@@ -1,8 +1,10 @@
-open Stdune
 open Jsonrpc
 open Jsonrpc_fiber
 open Fiber.O
 open Fiber.Stream
+module List = ListLabels
+module String = StringLabels
+module Exn_with_backtrace = Stdune.Exn_with_backtrace
 
 module Stream_chan = struct
   type t = Jsonrpc.Packet.t In.t * Jsonrpc.Packet.t Out.t

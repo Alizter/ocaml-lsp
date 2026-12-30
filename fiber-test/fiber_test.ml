@@ -1,4 +1,4 @@
-open Stdune
+module Exn_with_backtrace = Stdune.Exn_with_backtrace
 
 let print pp = Format.printf "%a@." Pp.to_fmt pp
 let print_dyn dyn = print (Dyn.pp dyn)
@@ -22,11 +22,11 @@ end = struct
     let fiber = Fiber.Var.set t_var t (fun () -> fiber) in
     Fiber.run fiber ~iter:(fun () ->
       let next =
-        match Queue.pop t with
+        match Queue.take_opt t with
         | None -> raise Never
         | Some e -> Fiber.Fill (e, ())
       in
-      Nonempty_list.[ next ])
+      Stdune.Nonempty_list.[ next ])
   ;;
 end
 

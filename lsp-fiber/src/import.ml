@@ -1,5 +1,4 @@
 module List = Stdlib.ListLabels
-module Code_error = Stdune.Code_error
 module Header = Lsp.Header
 module Io = Lsp.Io
 
