@@ -27,6 +27,17 @@ module For_diff = struct
   let diagnostic_data t = fst view_promotion_capability, yojson_of_t t
 end
 
+module Exns_monoid = struct
+  type t = Exn_with_backtrace.t list
+
+  include Monoid.Make (struct
+      type nonrec t = t
+
+      let empty = []
+      let combine = ( @ )
+    end)
+end
+
 module Promotion_tracker = struct
   module Diagnostic_id = struct
     module T = struct
@@ -505,7 +516,7 @@ end = struct
     in
     let* session =
       Fiber.map_reduce_errors
-        (module Monoid.List (Exn_with_backtrace))
+        (module Exns_monoid)
         (fun () -> Lev_fiber_csexp.connect sock sockaddr)
         ~on_error:(fun exn ->
           match exn with
@@ -629,7 +640,7 @@ end = struct
                 error can propagate instead of leaving both fibers waiting. *)
              let* result =
                Fiber.map_reduce_errors
-                 (module Monoid.List (Exn_with_backtrace))
+                 (module Exns_monoid)
                  (fun () ->
                     Fiber.all_concurrently_unit
                       [ progress; diagnostics; Fiber.Ivar.read finish ])
