@@ -1,4 +1,3 @@
-open Stdune
 module Cli = Lsp.Cli
 
 let () =
