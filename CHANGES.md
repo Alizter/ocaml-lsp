@@ -13,6 +13,8 @@
   diagnostic, using the compiler's report if it has one. Any other exception is
   published as a single error diagnostic on the first line. An exception
   while handling a dune RPC update no longer disconnects from dune.
+- Fix compatibility with upcoming Dune versions by avoiding the `Stdune.Monoid.List`
+  module.
 
 # 1.28.1
 
