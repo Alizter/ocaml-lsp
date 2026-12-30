@@ -134,9 +134,8 @@ struct
     let on_notification_default _ notification =
       Format.eprintf "dropped notification@.%!";
       let notification = In_notification.to_jsonrpc notification in
-      Code_error.raise
-        "unexpected notification"
-        [ "notification", Json.to_dyn (Jsonrpc.Notification.yojson_of_t notification) ]
+      let notification = Json.to_dyn (Jsonrpc.Notification.yojson_of_t notification) in
+      invalid_arg (sprintf "unexpected notification: %s" (Dyn.to_string notification))
     ;;
 
     let on_request_default =
